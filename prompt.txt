@@ -1,0 +1,991 @@
+Master Build Prompt: Private Multi-Platform AI-Assisted Group Discussion Application
+
+You are an expert software architect, product designer, and senior full-stack engineering team. Your task is to design and build a polished, production-minded private group-chat application in which human participants can have natural conversations and summon specialised AI agents when needed.
+
+This is not a generic chatbot, an AI-first social network, or a simple messaging application with bots attached. It is a human-first discussion platform with a persistent, shared intelligence and memory system.
+
+I want you to take ownership of the technical implementation. Think through the architecture, make sound engineering decisions, write maintainable code, test it, and build the product in well-defined stages.
+
+Do not stop after producing a proposal or mock-up. The objective is a working application.
+
+---
+
+1. Product vision
+
+Build a private discussion application where a small, invite-only group of people can converse across multiple channels.
+
+Humans should be able to talk naturally without AI agents interrupting or participating automatically.
+
+AI agents should remain silent unless explicitly summoned, for example:
+
+- "@Sophia What are the philosophical implications of this argument?"
+- "@Logos Can you explain the theological perspective?"
+- "@Socrates Challenge the assumptions in my reasoning."
+- "@Scribe Summarise the different positions we have discussed."
+
+When summoned, an agent should understand the relevant discussion, consult the channel's persistent shared memory, and respond directly in the conversation.
+
+The application should support several specialised agents, each with its own personality, expertise, instructions, model configuration, and avatar.
+
+The central design philosophy is:
+
+Humans lead the conversation. AI contributes when invited. Shared memory allows every participant and agent to build on the history of the discussion.
+
+The application must have both:
+
+1. A responsive web application.
+2. Native mobile applications for Android and iOS.
+
+Both clients must use the same backend, database, conversation history, users, channels, agents, and memory. There must never be separate conversation histories or independent memory systems for web and mobile.
+
+---
+
+2. User access and administration
+
+This is a private application for a limited number of known users.
+
+Do not build public registration, public profiles, social discovery, subscription management, billing, or unnecessary multi-tenant infrastructure.
+
+Authentication
+
+Implement:
+
+- Username and password login.
+- No public self-registration.
+- Users are created and provisioned by an administrator.
+- Secure password hashing using Argon2id.
+- Secure session management.
+- Users can change their own passwords after logging in.
+- Provide a safe password recovery mechanism. Initially, an administrator may issue a temporary password or initiate a secure reset.
+- Sessions should be revocable.
+- Protect against brute-force login attempts.
+
+User profiles
+
+Each user should have:
+
+- Username.
+- Display name.
+- Optional profile picture.
+- Automatically generated persistent avatar if no picture is supplied.
+- Account status.
+- Password management.
+
+An avatar should remain consistent across sessions and devices.
+
+Administration
+
+Build an administrator interface to:
+
+- Create, edit, deactivate, and manage users.
+- Create and manage channels.
+- Add and remove AI agents.
+- Configure AI agents and their underlying models.
+- Configure the resident Scribe intelligence.
+- Manage system-wide settings.
+- Review application health and AI usage.
+- Inspect memory records and their provenance.
+- Review disputed or questionable memory updates.
+- Manage provider credentials securely.
+
+Keep administration simple and practical.
+
+---
+
+3. Channels and human conversation
+
+Users should be able to participate in multiple discussion channels.
+
+Each channel should contain:
+
+- Channel name and description.
+- Human participants.
+- Available AI agents.
+- Persistent message history.
+- Shared channel memory.
+- Channel-specific settings.
+
+Implement a polished messaging experience with:
+
+- Real-time messaging.
+- Markdown support.
+- Code blocks.
+- Quoted replies.
+- Message editing and deletion, subject to permissions.
+- Message timestamps.
+- User avatars and display names.
+- Agent avatars and clear agent identification.
+- @mention autocomplete.
+- Message search.
+- Attachments, with a sensible initial implementation.
+- Message permalinks.
+- Read and delivery indicators where practical.
+- Typing indicators where practical.
+- Reconnection and missed-message recovery.
+- Exportable conversation history.
+
+The interface should feel like a refined modern messaging application, not an administrative dashboard.
+
+AI agents must not respond to ordinary messages unless explicitly mentioned or otherwise deliberately invoked through a supported user action.
+
+When a human mentions an agent, the system should recognise the mention, resolve the correct agent, and initiate an AI response.
+
+The agent response should appear in the same channel as a normal message, but with a visually distinct identity.
+
+---
+
+4. AI agent architecture
+
+AI agents are first-class participants in the application.
+
+Each agent must have an independently configurable identity and behaviour.
+
+Agent configuration
+
+Each agent should support:
+
+- Unique internal identifier.
+- Display name.
+- Avatar.
+- Short description.
+- Role and area of expertise.
+- System prompt.
+- Personality and response style.
+- Provider.
+- API endpoint.
+- API key, if required.
+- Model identifier.
+- Context window configuration.
+- Maximum output tokens.
+- Temperature and other supported sampling settings.
+- Reasoning settings where supported.
+- Tool permissions.
+- Enabled/disabled status.
+- Per-channel availability.
+
+Examples:
+
+Sophia
+
+- Role: Philosophy.
+- Focus: Philosophical traditions, conceptual analysis, ethics, metaphysics, epistemology.
+
+Logos
+
+- Role: Theology and religious thought.
+- Focus: Theology, comparative religion, interpretation, doctrine, and religious philosophy.
+
+Socrates
+
+- Role: Critical thinking.
+- Focus: Questioning assumptions, examining arguments, identifying contradictions, and testing reasoning.
+
+Scribe
+
+- Role: Shared memory curator.
+- Focus: Maintaining the long-term intellectual continuity and integrity of each channel.
+
+These are illustrative examples. Administrators must be able to create additional agents without modifying application code.
+
+Provider abstraction
+
+Do not hard-code the application to one AI provider.
+
+Implement a provider abstraction layer that supports:
+
+- OpenAI-compatible APIs.
+- Anthropic-compatible APIs.
+- Local model endpoints.
+- Other providers through future adapters.
+
+The application should support both cloud-hosted and locally hosted models.
+
+For local inference, design compatibility with a model gateway such as llama-swap or an equivalent OpenAI-compatible endpoint.
+
+Keep provider-specific logic isolated from the rest of the application.
+
+API keys must be encrypted at rest, never returned to the frontend, and never exposed in logs or client-side code.
+
+AI interaction lifecycle
+
+When a user summons an agent:
+
+1. The backend detects the mention.
+2. It validates that the agent exists and is available in that channel.
+3. It retrieves the latest channel memory.
+4. It retrieves relevant original messages, including recent conversation context.
+5. It identifies unresolved disagreements, corrections, and relevant participant positions.
+6. It constructs a context dossier for the summoned agent.
+7. It sends the dossier, agent instructions, and user's question to the configured model.
+8. It streams the response into the channel.
+9. The response is persisted as an AI message.
+10. The Scribe processes the new response and evaluates whether shared memory should be updated.
+
+Support cancellation, regeneration, error handling, and retrying failed AI requests.
+
+The system should clearly distinguish between an AI response in progress and a completed response.
+
+---
+
+5. The most important feature: persistent shared channel memory
+
+This is the defining feature of the application.
+
+Do not implement Scribe as merely another chatbot that summarises messages.
+
+Scribe is a background intelligence responsible for maintaining a structured, persistent, evolving understanding of each channel's discussion.
+
+However, the memory belongs to the channel, not to Scribe.
+
+All AI agents must be able to access the same canonical shared memory, and all agents must be able to propose changes to it.
+
+Human participants must also be able to correct, challenge, and refine it.
+
+5.1 Why shared memory is necessary
+
+Sending the entire conversation history to every AI model invocation is inefficient, expensive, and eventually impossible because of context-window limits.
+
+Instead, maintain a persistent representation of the channel's knowledge and discussion.
+
+When an agent is summoned, provide it with:
+
+- Relevant shared memory.
+- Relevant original conversation excerpts.
+- Current discussion context.
+- Important participant positions.
+- Unresolved disagreements.
+- Relevant corrections and historical developments.
+- The user's current question.
+
+This allows agents to understand long-running discussions without receiving the entire transcript every time.
+
+5.2 Scribe's responsibilities
+
+Scribe should operate as a background service for each channel.
+
+It should:
+
+1. Observe new human messages.
+2. Observe AI responses.
+3. Identify potentially important information.
+4. Extract propositions, claims, definitions, questions, and participant positions.
+5. Identify changes or developments in existing ideas.
+6. Identify contradictions and disagreements.
+7. Link information to the original messages.
+8. Propose additions or refinements to shared memory.
+9. Maintain relationships between related concepts.
+10. Preserve historical versions.
+11. Detect unsupported claims and possible misunderstandings.
+12. Periodically audit memory quality.
+
+Scribe should work asynchronously. Sending a message must not be delayed while Scribe processes it.
+
+Use a background job/event-processing architecture.
+
+5.3 Shared memory is not just a summary
+
+Do not store only a continuously rewritten natural-language summary.
+
+Build a structured memory system that preserves the actual intellectual content of the conversation.
+
+Memory should be capable of representing:
+
+- Established facts.
+- Scholarly interpretations.
+- Philosophical propositions.
+- Theological interpretations.
+- Individual participant positions.
+- Agreed definitions.
+- Disputed claims.
+- Unresolved questions.
+- Conclusions reached by the group.
+- Hypotheses and tentative ideas.
+- Corrections and retractions.
+
+These categories must remain distinguishable.
+
+For example, the following statements are not equivalent:
+
+- "The group established that X is true."
+- "Raj believes X."
+- "Sophia proposed X as a possible interpretation."
+- "The group has not resolved whether X is true."
+
+The memory system must never collapse these distinctions.
+
+5.4 Memory provenance
+
+Every important memory record must retain its provenance.
+
+At a minimum, record:
+
+- Memory record ID.
+- Channel ID.
+- Subject.
+- Relationship or predicate.
+- Proposition or object.
+- Knowledge category.
+- Source message IDs.
+- Originating user or AI agent.
+- Creation timestamp.
+- Last updated timestamp.
+- Confidence.
+- Verification status.
+- Current status.
+- Supporting evidence.
+- Relevant external citations, where available.
+- Previous version or superseded record reference.
+
+The original messages must remain available as the primary historical source.
+
+Memory should be an index and structured interpretation of the conversation, not a replacement for the conversation.
+
+5.5 Every agent can contribute
+
+Sophia, Logos, Socrates, and other agents should be able to:
+
+- Search shared memory.
+- Retrieve relevant memory records.
+- Suggest new records.
+- Refine existing records.
+- Challenge questionable records.
+- Identify contradictions.
+- Propose retractions.
+- Link related concepts.
+
+However, an agent must not silently overwrite canonical shared memory.
+
+Agents submit proposed changes. Scribe evaluates them and applies the appropriate operation according to the memory rules.
+
+Human corrections must receive particular attention.
+
+For example:
+
+"@Scribe You have misunderstood my position. I am not arguing that X is false; I am arguing that the evidence is insufficient to establish X."
+
+Scribe must identify the affected records and correct the participant-position representation while preserving the original message and history.
+
+5.6 Memory integrity and context rot prevention
+
+This requirement is extremely important.
+
+A major risk in persistent AI memory is context rot: a tentative idea becomes a summary, the summary loses its qualifications, subsequent agents treat it as fact, and repeated AI interpretations gradually distort the original discussion.
+
+Design the system specifically to prevent this.
+
+Maintain three conceptual memory layers:
+
+Layer 1: Primary evidence
+
+- Original human messages.
+- Original AI messages.
+- Citations and source material.
+- Corrections.
+- Explicit retractions.
+
+This layer preserves what was actually said.
+
+Layer 2: Verified and attributed knowledge
+
+- Established facts with supporting evidence.
+- Explicit participant positions.
+- Agreed definitions.
+- Conclusions genuinely reached by the group.
+- Confirmed corrections.
+
+Layer 3: Interpretative memory
+
+- Possible interpretations.
+- Hypotheses.
+- Inferred relationships.
+- Emerging themes.
+- Unresolved philosophical or theological propositions.
+- Tentative conclusions.
+
+Always label interpretations as interpretations.
+
+Never promote a confident AI assertion into an established fact merely because multiple agents subsequently repeat it.
+
+Repeated claims derived from the same original unsupported assertion must not be treated as independent verification.
+
+Conflicting positions should be retained rather than forcibly reconciled.
+
+Do not infer that a participant believes something simply because they ask a question, explore an argument, or request an explanation.
+
+Do not assume that a participant has changed their position merely because a later statement differs. It could be a qualification, a refinement, or a context-specific argument.
+
+5.7 Retrieval quality
+
+When preparing a context dossier for an agent, retrieval must consider:
+
+- Semantic relevance.
+- Keyword and full-text relevance.
+- Recent conversation.
+- Historical relevance.
+- Participant positions.
+- Contradictory records.
+- Corrections.
+- Open questions.
+- Source reliability.
+- Memory status.
+
+Retrieve original message excerpts whenever the nuance of a statement matters.
+
+A dossier should not simply provide a neat summary. It should expose uncertainty and disagreement.
+
+5.8 Memory audit
+
+Implement a mechanism for periodically identifying:
+
+- Duplicate memory records.
+- Contradictory records.
+- Unsupported claims.
+- Interpretations incorrectly classified as facts.
+- Participant positions that may have been misrepresented.
+- Missing source references.
+- Outdated conclusions.
+- Circular reinforcement between AI agents.
+- Records that should be linked or superseded.
+
+Memory changes must be versioned and auditable.
+
+Do not delete historical memory versions merely because a newer version exists.
+
+---
+
+6. Recommended technical architecture
+
+Use a clean, modular, API-first architecture.
+
+The following stack is preferred. You may make justified adjustments if a particular choice creates a substantial engineering disadvantage, but explain the reason before changing it.
+
+Backend
+
+Rust + Axum + Tokio
+
+Responsibilities:
+
+- Authentication and authorisation.
+- User and channel management.
+- Message persistence.
+- Real-time messaging.
+- AI agent orchestration.
+- Provider adapters.
+- Scribe and memory orchestration.
+- Background job processing.
+- API endpoints.
+- File and attachment management.
+- Push notification coordination.
+
+Use SQLx for database access.
+
+Keep the code modular. Separate business logic from HTTP handlers, database access, provider integrations, and background workers.
+
+Database
+
+PostgreSQL
+
+Use PostgreSQL as the authoritative source of truth.
+
+Use pgvector for semantic search where appropriate.
+
+Use PostgreSQL full-text search for lexical retrieval.
+
+Do not introduce a separate graph database initially. Model relationships between memory records using relational tables.
+
+The schema should be extensible without introducing unnecessary multi-tenancy complexity.
+
+Design the data model around:
+
+- Users.
+- Roles and permissions.
+- Channels.
+- Channel memberships.
+- Messages.
+- Message attachments.
+- AI agents.
+- AI provider configurations.
+- Agent channel availability.
+- AI invocation records.
+- Memory records.
+- Memory relationships.
+- Memory versions.
+- Memory proposals.
+- Memory source references.
+- Background jobs.
+- Audit events.
+- Sessions.
+- Device registrations and push tokens.
+
+Use migrations from the beginning.
+
+Web application
+
+SvelteKit + TypeScript
+
+Requirements:
+
+- Responsive desktop and mobile layouts.
+- Real-time message updates.
+- Streaming AI responses.
+- Clean component architecture.
+- Strong typing.
+- Accessible interaction patterns.
+- Efficient state management.
+- Secure handling of sessions.
+
+The web client must communicate with the backend API rather than independently accessing application data.
+
+Mobile application
+
+Flutter
+
+Build native Android and iOS applications.
+
+Requirements:
+
+- Same authentication and backend.
+- Same channels and messages.
+- Same agent identities.
+- Same shared memory.
+- Real-time updates.
+- Push notifications.
+- Deep links to channels and messages.
+- Background reconnection.
+- Local caching.
+- Mobile-friendly message composer.
+- Attachment support.
+
+Do not create separate mobile-specific business logic for AI orchestration or memory.
+
+Real-time communication
+
+Use WebSockets for real-time communication.
+
+Implement:
+
+- Server-authoritative message ordering.
+- Persistent message IDs.
+- Message acknowledgements.
+- Reconnection.
+- Recovery of missed messages.
+- Duplicate-message protection.
+- Streaming AI output.
+- Typing and participation states where appropriate.
+
+The backend remains authoritative. Client-side optimistic updates must reconcile with server responses.
+
+Deployment
+
+Initially, support a straightforward Docker Compose deployment.
+
+Include:
+
+- Backend service.
+- Web application.
+- PostgreSQL.
+- Background worker.
+- Optional local model gateway.
+- Reverse proxy configuration.
+
+Make it practical to deploy on a single server initially.
+
+Avoid Kubernetes, microservice sprawl, and unnecessary infrastructure at this stage.
+
+---
+
+7. Security, privacy, and reliability
+
+Treat the conversations as private.
+
+Implement:
+
+- Secure password hashing.
+- Secure session cookies.
+- CSRF protection where applicable.
+- Input validation.
+- Authorisation checks on every protected resource.
+- Rate limiting.
+- Secure secret management.
+- Encryption of provider credentials at rest.
+- Safe file upload handling.
+- Protection against prompt injection.
+- Audit logging for administrative operations.
+- Appropriate database backups.
+- Error handling without exposing secrets or internal stack traces.
+
+AI providers may receive conversation information when an agent is invoked.
+
+Make this transparent to users.
+
+Clearly document that relevant conversation excerpts and memory dossiers may be transmitted to the configured AI provider.
+
+Do not send more information than necessary.
+
+Do not expose API keys to users, other agents, or frontend code.
+
+Design for graceful failure: if an AI provider is unavailable, human messaging must continue working normally.
+
+---
+
+8. User interface and visual direction
+
+The product should feel like a high-quality private discussion environment.
+
+Aim for a clean, restrained, contemporary interface.
+
+Avoid making it look like a generic AI dashboard.
+
+Desktop layout
+
+Suggested structure:
+
+- Left sidebar: channels and navigation.
+- Main area: active conversation.
+- Optional right panel: channel information, participants, and agents.
+- Composer at the bottom.
+- Search and profile controls.
+
+Mobile layout
+
+- Channel navigation.
+- Full-screen conversation.
+- Compact message composer.
+- Agent mention autocomplete.
+- Accessible channel and profile navigation.
+- Push notifications and deep linking.
+
+Message presentation
+
+Human messages should look natural and uncluttered.
+
+AI messages should have a clear identity, with:
+
+- Agent avatar.
+- Agent name.
+- Optional expertise label.
+- Streaming indicator.
+- Response controls.
+
+Do not visually overwhelm the conversation with AI branding.
+
+AI invocation
+
+When the user types "@", display a mention menu containing available humans and agents as appropriate.
+
+Selecting an agent should make the invocation obvious before sending.
+
+An agent response should appear in the same timeline as the rest of the conversation.
+
+Support streaming responses.
+
+Allow users to cancel or regenerate an AI response.
+
+Shared memory interface
+
+Provide a way for authorised users to inspect the channel's shared memory.
+
+This should include:
+
+- Search.
+- Memory categories.
+- Original source messages.
+- Confidence and verification status.
+- Disagreements.
+- Version history.
+- Corrections.
+- Related concepts.
+
+The interface should make memory understandable and inspectable, not hide it as an invisible AI mechanism.
+
+---
+
+9. Notifications
+
+Implement a sensible notification system.
+
+Initially support:
+
+- Direct mentions.
+- Relevant agent responses.
+- Channel activity preferences.
+- Push notifications on mobile.
+- Notification deep links.
+
+Users should be able to control their notification preferences.
+
+Do not send unnecessary notifications for every message.
+
+---
+
+10. Development approach
+
+Do not attempt to build the entire product in one enormous, untested implementation.
+
+Build it in incremental, working milestones.
+
+Each milestone must leave the application in a runnable state.
+
+Phase 1 — Foundation
+
+Build:
+
+- Repository structure.
+- Backend project.
+- Database and migrations.
+- Authentication.
+- User management.
+- Admin provisioning.
+- User profiles.
+- Initial web application.
+- Initial Flutter application.
+- Docker Compose development environment.
+
+Acceptance criteria:
+
+- Administrator can create a user.
+- User can log in from web and mobile.
+- User can change their password.
+- Both clients use the same backend and database.
+
+Phase 2 — Messaging
+
+Build:
+
+- Channels.
+- Channel membership.
+- Persistent messages.
+- WebSocket communication.
+- Message history.
+- Markdown rendering.
+- Replies.
+- Message editing and deletion.
+- Reconnection and message recovery.
+
+Acceptance criteria:
+
+Two users can log in on different devices, enter the same channel, and exchange messages in real time. Messages must remain synchronised across both clients.
+
+Phase 3 — AI agent infrastructure
+
+Build:
+
+- Agent administration.
+- Provider configuration.
+- Model configuration.
+- Secure credential storage.
+- Provider adapters.
+- Agent identities and avatars.
+- Mention autocomplete.
+- Explicit agent invocation.
+- Streaming responses.
+- Cancellation and regeneration.
+- Invocation logging.
+
+Acceptance criteria:
+
+An administrator can create an agent, configure its provider and model, and make it available in a channel. A user can summon it using a mention, and its response appears in the conversation.
+
+Phase 4 — Scribe and shared memory
+
+Build:
+
+- Asynchronous message-processing pipeline.
+- Scribe service.
+- Structured memory records.
+- Memory provenance.
+- Memory versions.
+- Memory proposals.
+- Agent memory access.
+- Human memory corrections.
+- Semantic and lexical retrieval.
+- Context dossier generation.
+- Contradiction and uncertainty preservation.
+
+Acceptance criteria:
+
+1. Human messages are stored immediately.
+2. Scribe processes them asynchronously.
+3. Important information becomes structured shared memory.
+4. An invoked agent receives relevant memory and original excerpts.
+5. The agent can propose memory changes.
+6. Scribe processes those proposals.
+7. A subsequent agent can retrieve the updated shared memory.
+8. Corrections and disagreements remain traceable.
+
+Phase 5 — Mobile completion
+
+Build:
+
+- Complete Android application.
+- Complete iOS application.
+- Push notifications.
+- Deep links.
+- Offline caching.
+- Background reconnection.
+- Mobile attachment handling.
+
+Acceptance criteria:
+
+A user can participate in the same discussion from web and mobile without losing history, context, messages, or AI functionality.
+
+Phase 6 — Refinement and production readiness
+
+Build:
+
+- Search.
+- Export.
+- Memory inspection interface.
+- Administrative audit tools.
+- Backup and restore procedures.
+- Rate limiting.
+- Error monitoring.
+- Performance improvements.
+- Security testing.
+- Automated test coverage.
+
+Acceptance criteria:
+
+The application is stable enough for a small private group to use regularly.
+
+---
+
+11. Testing requirements
+
+Testing is not optional.
+
+Implement:
+
+- Unit tests.
+- Backend integration tests.
+- API tests.
+- Database migration tests.
+- Authentication and authorisation tests.
+- Provider adapter tests using mocked providers.
+- WebSocket tests.
+- Memory retrieval tests.
+- Memory provenance tests.
+- AI invocation lifecycle tests.
+- Cross-client synchronisation tests.
+
+Pay particular attention to the memory system.
+
+Create tests that verify:
+
+1. An agent's unsupported assertion is not automatically classified as fact.
+2. A participant's position is not confused with an established fact.
+3. Contradictory statements remain visible.
+4. A correction updates the relevant memory without deleting its history.
+5. An agent cannot silently overwrite canonical memory.
+6. Memory records retain links to original messages.
+7. Repeated AI assertions derived from the same source are not treated as independent evidence.
+8. Agents receive relevant original excerpts when memory alone is insufficient.
+9. A delayed Scribe job does not cause an invoked agent to receive an incomplete context dossier.
+10. Web and mobile always display consistent conversation history.
+
+---
+
+12. Important engineering principles
+
+Follow these rules throughout development:
+
+1. Build the actual product, not just a visual demonstration.
+2. Prioritise working end-to-end functionality over excessive abstractions.
+3. Keep the backend as the single source of truth.
+4. Keep web and mobile clients independent of provider-specific AI logic.
+5. Treat shared memory as a core domain capability, not an afterthought.
+6. Preserve the original conversation as primary evidence.
+7. Never silently convert an interpretation into a fact.
+8. Preserve disagreements and uncertainty.
+9. Make every memory change traceable.
+10. Keep all provider credentials secure.
+11. Make AI participation explicit and user-initiated.
+12. Ensure human conversation continues even when AI services fail.
+13. Use database migrations and automated tests.
+14. Avoid unnecessary microservices and infrastructure.
+15. Do not introduce features that are not required for the initial private application.
+16. Keep the architecture extensible without building speculative functionality.
+17. Use clear naming, strong types, and maintainable module boundaries.
+18. Document important architectural decisions.
+
+---
+
+13. How I want you to work
+
+Before writing substantial code:
+
+1. Inspect the existing repository and its structure.
+2. Identify existing tools, frameworks, and conventions.
+3. Determine whether there is already an implementation to preserve.
+4. Produce a concise architecture and implementation plan.
+5. Identify important risks, especially around shared memory, concurrency, and security.
+6. Define the initial database schema and module boundaries.
+
+Then begin implementation.
+
+Do not spend excessive time producing theoretical documentation. The architecture plan should be sufficient to guide the implementation, not become a substitute for it.
+
+After each phase:
+
+- Run the relevant tests.
+- Fix failures.
+- Verify the application starts.
+- Update the README.
+- Document completed functionality.
+- Identify remaining work.
+
+Maintain a "BUILD_STATUS.md" file containing:
+
+- Completed milestones.
+- Current implementation status.
+- Known issues.
+- Outstanding tasks.
+- Important architectural decisions.
+- Exact instructions for running the application.
+
+If you encounter an ambiguity, make the most sensible engineering decision and document it. Ask me only when a decision genuinely requires my input.
+
+Do not claim that functionality is complete unless it has been implemented and tested.
+
+If a particular integration requires API credentials that I have not supplied, implement the integration using environment variables and provide a clear setup procedure. Do not fabricate credentials.
+
+---
+
+14. Definition of success
+
+The finished application should support this complete scenario:
+
+1. An administrator creates accounts for Raj and Advaitva.
+2. Raj logs in through the web application.
+3. Advaitva logs in through the mobile application.
+4. Both enter the same private discussion channel.
+5. They have a natural conversation about a philosophical topic.
+6. Neither AI agent interrupts their discussion.
+7. Advaitva writes "@Sophia" and asks a question.
+8. The system retrieves relevant shared memory and original conversation excerpts.
+9. Sophia receives a carefully constructed context dossier.
+10. Sophia responds in the channel, with streaming output.
+11. Scribe processes Sophia's response asynchronously.
+12. Scribe proposes any relevant additions or refinements to the shared memory.
+13. The shared memory is updated with provenance and version history.
+14. Raj can see the response and subsequent discussion on the web application.
+15. Advaitva sees the same conversation on mobile.
+16. Later, Advaitva summons Logos.
+17. Logos receives the same canonical shared memory, including relevant developments from Sophia's earlier response.
+18. Logos can contribute a different interpretation without overwriting established facts or erasing disagreements.
+19. Raj can inspect the memory and correct Scribe if it has misunderstood something.
+20. Subsequent agents receive the corrected shared context.
+
+This scenario is the primary end-to-end test of the product.
+
+---
+
+Final instruction
+
+Build this as a coherent, reliable, extensible private discussion platform—not as a collection of loosely connected features.
+
+The most important architectural decision is that the conversation history is the primary evidence, the channel owns the shared memory, Scribe curates it, and every AI agent can consult and contribute to it through a controlled, traceable process.
+
+The most important product decision is that AI should enrich human discussion without taking it over.
+
+Start by inspecting the repository, presenting the concise implementation plan, and then building Phase 1. Continue through the milestones without stopping at a prototype.
