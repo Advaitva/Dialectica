@@ -1,0 +1,28 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 20
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db/postgres
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      MASTER_KEY: ${MASTER_KEY:?}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports: ["127.0.0.1:8080:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: ./web
+    ports: ["127.0.0.1:3000:80"]
+    depends_on: [backend]
+volumes:
+  pgdata:
