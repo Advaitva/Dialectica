@@ -7,7 +7,7 @@
 
   let me = $state<Me | null>(null), people = $state<Person[]>([]);
   let loading = $state(true), busy = $state(false), error = $state(''), notice = $state('');
-  let username = $state(''), password = $state(''), current = $state(''), next = $state('');
+  let username = $state(''), password = $state('');
   let newUser = $state(''), newName = $state('');
 
   async function api(path: string, body?: unknown, method = body ? 'POST' : 'GET') {
@@ -33,9 +33,18 @@
 
   const login = () => run(async () => { await api('/login', { username, password }); password = ''; await refresh(); });
   const logout = () => run(async () => { await api('/logout', undefined, 'POST'); me = null; people = []; });
-  const change = () => run(async () => {
-    await api('/password', { current, new: next }); current = next = ''; await refresh(); notice = 'Password changed.';
-  });
+  const change = (event: SubmitEvent) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    // Autofill can change the inputs without firing the events Svelte bindings need.
+    const fields = new FormData(form);
+    return run(async () => {
+      await api('/password', { current: fields.get('current'), new: fields.get('new') });
+      form.reset();
+      await refresh();
+      notice = 'Password changed.';
+    });
+  };
   const add = () => run(async () => {
     const r = await api('/admin/users', { username: newUser, display_name: newName });
     const who = newUser; newUser = newName = ''; await refresh();
@@ -65,10 +74,11 @@
   {:else if !settings && !me.must_change_password}
     <Chat isAdmin={me.is_admin} meId={me.id} />
   {:else}
-    <form onsubmit={(e) => { e.preventDefault(); change(); }}>
+    <form onsubmit={change}>
       <h2>{me.must_change_password ? 'Choose a new password to continue' : 'Change password'}</h2>
-      <label>Current password <input type="password" bind:value={current} autocomplete="current-password" required></label>
-      <label>New password (12 characters or more) <input type="password" bind:value={next} autocomplete="new-password" minlength="12" required></label>
+      {#if me.must_change_password}<p>Enter the temporary password you used to log in, then choose a different one.</p>{/if}
+      <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>New password (12 characters or more) <input name="new" type="password" autocomplete="new-password" minlength="12" required></label>
       <button disabled={busy}>Change password</button>
     </form>
     {#if me.is_admin && !me.must_change_password}

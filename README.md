@@ -114,6 +114,8 @@ Log in in the web interface using:
 - Username: the `ADMIN_USERNAME` value
 - Password: the `ADMIN_PASSWORD` value
 
+On first login, enter that same password in **Current password** and choose a different password of at least 12 characters in **New password**. After that, use your new password to log in. Editing `ADMIN_PASSWORD` in `app/.env` does not change the password of an existing account.
+
 You can also log in through the API:
 
 ```bash
