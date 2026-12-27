@@ -1,0 +1,9 @@
+services:
+  ollama:
+    image: ollama/ollama
+    environment:
+      OLLAMA_CONTEXT_LENGTH: 8192   # room for the chat transcript
+    volumes:
+      - ollama:/root/.ollama
+volumes:
+  ollama:
